@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>AMC Machinery PUWER Assessment</title>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: #f5f6f8;
+    color: #1a1a1a;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  header {
+    background: #0d1117;
+    color: #fff;
+    padding: 12px 24px;
+    padding-top: calc(12px + env(safe-area-inset-top));
+    padding-left: calc(24px + env(safe-area-inset-left));
+    padding-right: calc(24px + env(safe-area-inset-right));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 4px solid #e42320;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .brand-logo {
+    width: 40px; height: 40px; background: #e42320;
+    border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 18px;
+  }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-text strong { font-size: 16px; letter-spacing: 0.3px; }
+  .brand-text span { font-size: 12px; opacity: 0.7; }
+
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    touch-action: manipulation;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .btn-primary { background: #e42320; color: #fff; }
+  .btn-primary:active { background: #b81c1a; }
+  .btn-ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+  .btn-ghost:active { background: rgba(255,255,255,0.08); }
+  .btn-cancel { background: #f1f3f5; color: #374151; }
+  .btn-cancel:active { background: #e5e7eb; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-success { background: #059669; color: #fff; }
+
+  main {
+    width: 100%;
+    padding: 16px 24px;
+    padding-left: calc(24px + env(safe-area-inset-left));
+    padding-right: calc(24px + env(safe-area-inset-right));
+  }
+
+  /* Inspection banner */
+  .inspection-banner {
+    background: linear-gradient(135deg, #0d1117 0%, #1e2734 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .inspection-info { flex: 1; min-width: 0; }
+  .inspection-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.6;
+    font-weight: 700;
+  }
+  .inspection-name {
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .inspection-meta {
+    font-size: 13px;
+    opacity: 0.7;
+    margin-top: 4px;
+  }
+  .inspection-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .no-inspection {
+    background: #fff7ed;
+    border: 2px dashed #fdba74;
+    color: #9a3412;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 14px;
+    text-align: center;
+    font-size: 15px;
+  }
+  .no-inspection strong { display: block; font-size: 17px; margin-bottom: 6px; color: #7c2d12; }
+
+  .summary-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .summary-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 12px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    flex: 1;
+    min-width: 140px;
+  }
+  .summary-card .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #6b7280;
+    font-weight: 700;
+  }
+  .summary-card .value {
+    font-size: 24px;
+    font-weight: 700;
+    margin-top: 4px;
+    line-height: 1;
+  }
+  .summary-card.yes .value { color: #10b981; }
+  .summary-card.no .value { color: #ef4444; }
+  .summary-card.na .value { color: #6b7280; }
+  .summary-card.total .value { color: #e42320; }
+
+  .list-toolbar {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-input, .filter-select {
+    padding: 10px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #fff;
+    min-height: 40px;
+  }
+  .search-input { flex: 1; min-width: 220px; }
+  .search-input:focus, .filter-select:focus {
+    outline: none;
+    border-color: #e42320;
+    box-shadow: 0 0 0 3px rgba(228,35,32,0.15);
+  }
+  .stats { color: #6b7280; font-size: 14px; font-weight: 600; margin-left: auto; }
+  .stats strong { color: #e42320; }
+
+  /* Bulk action bar (visible when items selected) */
+  .bulk-bar {
+    background: #1e293b;
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .bulk-bar.active { display: flex; }
+  .bulk-count { font-weight: 700; font-size: 15px; }
+  .bulk-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .table-wrap {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    overflow: hidden;
+  }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.assessments {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 780px;
+  }
+  table.assessments th {
+    background: #f9fafb;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #6b7280;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  table.assessments td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f3f5;
+    vertical-align: middle;
+  }
+  table.assessments tr:last-child td { border-bottom: none; }
+  table.assessments tr.selected td { background: #fef2f2; }
+  .check-cell { width: 40px; }
+  .check-cell input {
+    width: 20px; height: 20px;
+    accent-color: #e42320;
+    cursor: pointer;
+  }
+  .cell-compliance { display: inline-flex; gap: 4px; align-items: center; }
+  .chip {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 26px;
+    text-align: center;
+  }
+  .chip.yes { background: #d1fae5; color: #065f46; }
+  .chip.no { background: #fee2e2; color: #991b1b; }
+  .chip.na { background: #e5e7eb; color: #4b5563; }
+  .comment-indicator {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: #3b82f6;
+    border-radius: 50%;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .row-btn {
+    background: #f1f3f5;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #374151;
+    font-family: inherit;
+    min-width: 60px;
+  }
+  .row-btn.edit { background: #dbeafe; color: #1e40af; }
+  .row-btn.copy { background: #fef3c7; color: #92400e; }
+  .row-btn.delete { background: #fee2e2; color: #991b1b; }
+  .row-btn:active { transform: scale(0.96); }
+  .empty-state { padding: 60px 20px; text-align: center; color: #9ca3af; font-size: 15px; }
+
+  /* Panel (form + inspections list) */
+  .panel-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(13,17,23,0.55);
+    z-index: 150;
+    display: none;
+  }
+  .panel-backdrop.active { display: block; }
+
+  .panel {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: min(100%, 760px);
+    background: #fff;
+    z-index: 160;
+    overflow: hidden;
+    transform: translateX(100%);
+    transition: transform 0.25s ease-out;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel.active { transform: translateX(0); }
+  .panel-header {
+    padding: 18px 24px;
+    padding-top: calc(18px + env(safe-area-inset-top));
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .panel-title { margin: 0; font-size: 19px; font-weight: 700; }
+  .panel-body {
+    flex: 1;
+    padding: 20px 24px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .panel-footer {
+    padding: 14px 24px;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px solid #e5e7eb;
+    background: #fff;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .section { margin-bottom: 24px; }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #e42320;
+    margin: 0 0 12px 0;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #fde2e2;
+  }
+
+  .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  @media (max-width: 640px) { .field-grid { grid-template-columns: 1fr; } }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+  }
+  .field input[type="text"], .field input[type="date"], .field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 16px;
+    font-family: inherit;
+    background: #fff;
+  }
+  .field textarea { min-height: 90px; resize: vertical; }
+  .field input:focus, .field textarea:focus {
+    outline: none;
+    border-color: #e42320;
+    box-shadow: 0 0 0 3px rgba(228,35,32,0.15);
+  }
+
+  .check-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f3f5;
+    gap: 14px;
+  }
+  .check-row:last-child { border-bottom: none; }
+  .check-label { flex: 1; font-size: 15px; line-height: 1.4; }
+  .check-options { display: flex; gap: 6px; flex-shrink: 0; }
+  .check-btn {
+    border: 2px solid #d1d5db;
+    background: #fff;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    min-width: 52px;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .check-btn:active { transform: scale(0.95); }
+  .check-btn.selected.yes { background: #10b981; color: #fff; border-color: #10b981; }
+  .check-btn.selected.no { background: #ef4444; color: #fff; border-color: #ef4444; }
+  .check-btn.selected.na { background: #6b7280; color: #fff; border-color: #6b7280; }
+
+  .quick-add-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #4b5563;
+    cursor: pointer;
+    user-select: none;
+    margin-right: auto;
+  }
+  .quick-add-toggle input { width: 18px; height: 18px; accent-color: #e42320; }
+
+  /* Inspections list styling */
+  .inspection-item {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .inspection-item.open { border-color: #10b981; background: #f0fdf4; }
+  .inspection-item-info { flex: 1; min-width: 0; }
+  .inspection-item-name { font-weight: 700; font-size: 15px; }
+  .inspection-item-meta { font-size: 13px; color: #6b7280; margin-top: 3px; }
+  .status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-left: 6px;
+  }
+  .status-badge.open { background: #d1fae5; color: #065f46; }
+  .status-badge.closed { background: #e5e7eb; color: #4b5563; }
+  .inspection-item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a1a1a;
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    z-index: 300;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  }
+  .toast.show { opacity: 1; }
+
+  .hidden-input { display: none; }
+
+  /* Export modal */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(13,17,23,0.6);
+    z-index: 250;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.active { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  }
+  .modal h3 { margin: 0 0 14px 0; font-size: 18px; }
+  .modal p { margin: 0 0 16px 0; color: #4b5563; font-size: 14px; line-height: 1.5; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
+  @media (max-width: 768px) {
+    header { padding: 10px 14px; }
+    .brand-text strong { font-size: 14px; }
+    .brand-text span { font-size: 11px; }
+    .btn { padding: 9px 13px; font-size: 13px; }
+    main { padding: 12px; }
+    .summary-card { min-width: 100px; padding: 10px 12px; }
+    .summary-card .value { font-size: 20px; }
+    .inspection-name { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">A</div>
+    <div class="brand-text">
+      <strong>AMC PUWER Assessment</strong>
+      <span>Machinery safety without exception</span>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-ghost" id="inspectionsBtn">📋 Inspections</button>
+    <button class="btn btn-ghost" id="importBtn">Import</button>
+    <button class="btn btn-ghost" id="exportBtn">Export</button>
+    <button class="btn btn-primary" id="newBtn">+ New Item</button>
+  </div>
+</header>
+
+<input type="file" id="fileInput" class="hidden-input" accept=".xlsx,.xls">
+
+<main>
+  <div id="inspectionBanner"></div>
+
+  <div class="summary-bar">
+    <div class="summary-card total"><div class="label">Items in Inspection</div><div class="value" id="sumTotal">0</div></div>
+    <div class="summary-card yes"><div class="label">Yes Answers</div><div class="value" id="sumYes">0</div></div>
+    <div class="summary-card no"><div class="label">No Answers</div><div class="value" id="sumNo">0</div></div>
+    <div class="summary-card na"><div class="label">N/A</div><div class="value" id="sumNa">0</div></div>
+  </div>
+
+  <div class="bulk-bar" id="bulkBar">
+    <span class="bulk-count" id="bulkCount">0 selected</span>
+    <div class="bulk-actions">
+      <button class="btn btn-cancel" id="bulkClearBtn">Clear</button>
+      <button class="btn btn-success" id="bulkCopyBtn">Copy Selected</button>
+      <button class="btn btn-danger" id="bulkDeleteBtn">Delete Selected</button>
+    </div>
+  </div>
+
+  <div class="list-toolbar">
+    <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search by Asset ID, Description, Serial…">
+    <select class="filter-select" id="areaFilter"><option value="">All Areas</option></select>
+    <select class="filter-select" id="locationFilter"><option value="">All Locations</option></select>
+    <div class="stats" id="statsText"></div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-scroll">
+      <table class="assessments" id="tbl">
+        <thead>
+          <tr>
+            <th class="check-cell"><input type="checkbox" id="selectAll"></th>
+            <th>Area</th>
+            <th>Location</th>
+            <th>Equipment</th>
+            <th>Asset ID</th>
+            <th>Serial No.</th>
+            <th>Compliance</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tblBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- Assessment form panel -->
+<div class="panel-backdrop" id="formBackdrop"></div>
+<div class="panel" id="formPanel">
+  <div class="panel-header">
+    <h2 class="panel-title" id="formTitle">New Assessment</h2>
+    <button class="btn btn-cancel" id="closeFormBtn">✕</button>
+  </div>
+  <div class="panel-body">
+    <div class="section">
+      <h3 class="section-title">Equipment Identification</h3>
+      <div class="field-grid">
+        <div class="field"><label>Area</label><input type="text" data-field="Area" data-sticky="1"></div>
+        <div class="field"><label>Location</label><input type="text" data-field="Location" data-sticky="1"></div>
+        <div class="field"><label>Equipment Type</label><input type="text" data-field="Equipment Type"></div>
+        <div class="field"><label>Equipment Description</label><input type="text" data-field="Equipment Description"></div>
+        <div class="field"><label>Asset ID</label><input type="text" data-field="Asset ID"></div>
+        <div class="field"><label>Serial No.</label><input type="text" data-field="Serial No."></div>
+      </div>
+    </div>
+    <div id="checklistSections"></div>
+    <div class="section">
+      <h3 class="section-title">Comments / Notes on this Equipment</h3>
+      <div class="field">
+        <textarea data-field="Comments" placeholder="Add any observations, findings, or recommendations for this specific item…"></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <label class="quick-add-toggle">
+      <input type="checkbox" id="quickAdd" checked>
+      Quick-add (keep Area/Location for next)
+    </label>
+    <button class="btn btn-cancel" id="cancelBtn">Cancel</button>
+    <button class="btn btn-primary" id="saveBtn">Save</button>
+  </div>
+</div>
+
+<!-- Inspections panel -->
+<div class="panel-backdrop" id="inspectionsBackdrop"></div>
+<div class="panel" id="inspectionsPanel">
+  <div class="panel-header">
+    <h2 class="panel-title">Inspections</h2>
+    <button class="btn btn-cancel" id="closeInspectionsBtn">✕</button>
+  </div>
+  <div class="panel-body">
+    <div class="section">
+      <button class="btn btn-primary" id="newInspectionBtn" style="width:100%; padding:14px;">+ Start New Inspection</button>
+    </div>
+    <div class="section">
+      <h3 class="section-title">Open Inspections</h3>
+      <div id="openInspectionsList"></div>
+    </div>
+    <div class="section">
+      <h3 class="section-title">Closed Inspections</h3>
+      <div id="closedInspectionsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- New inspection modal -->
+<div class="modal-backdrop" id="newInspectionModal">
+  <div class="modal">
+    <h3>Start New Inspection</h3>
+    <p>Enter the details for this inspection. Once started, all new assessments will be added to it until you close it.</p>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Inspection Name</label>
+      <input type="text" id="inspName" placeholder="e.g. Press Shop Annual PUWER">
+    </div>
+    <div class="field-grid" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Site</label>
+        <input type="text" id="inspSite" placeholder="e.g. Cornwall Plant">
+      </div>
+      <div class="field">
+        <label>Inspector Name</label>
+        <input type="text" id="inspInspector" placeholder="Your name">
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:20px;">
+      <label>Date</label>
+      <input type="date" id="inspDate">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" id="cancelInspBtn">Cancel</button>
+      <button class="btn btn-primary" id="startInspBtn">Start Inspection</button>
+    </div>
+  </div>
+</div>
+
+<!-- Inspection comments modal -->
+<div class="modal-backdrop" id="inspCommentsModal">
+  <div class="modal">
+    <h3>Inspection Summary Comments</h3>
+    <p>Overall comments for this entire inspection (included in the Excel export).</p>
+    <div class="field" style="margin-bottom:20px;">
+      <textarea id="inspCommentsText" placeholder="Overall findings, observations, recommendations…" style="min-height:140px;"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" id="cancelInspCommentsBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveInspCommentsBtn">Save Comments</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export options modal -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="modal">
+    <h3>Export Excel</h3>
+    <p id="exportModalText">Choose how to save your inspection data.</p>
+    <div class="field" style="margin-bottom:14px;">
+      <label>What to export</label>
+      <select id="exportScope" class="filter-select" style="width:100%;">
+        <option value="current">Current inspection only</option>
+        <option value="all_open">All open inspections</option>
+        <option value="all">All inspections (open + closed)</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" id="cancelExportBtn">Cancel</button>
+      <button class="btn btn-ghost" id="shareExportBtn" style="color:#374151;border-color:#d1d5db;">📤 Share / Save to Files</button>
+      <button class="btn btn-primary" id="doExportBtn">⬇ Download</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const IDENTITY_FIELDS = ['Area', 'Location', 'Equipment Type', 'Equipment Description', 'Asset ID', 'Serial No.'];
+
+  const CHECKLIST = [
+    { category: 'Markings, Warnings and Environment', items: [
+      'UKCA/CE Mark Attached/Clearly Visible',
+      'ATEX Marking and suitable for zone',
+      'Adequate Lighting',
+      'Warning signs clear and suitable'
+    ]},
+    { category: 'Isolation from Power/Energy Sources', items: [
+      'Electrical isolator(s) located close to equipment and clearly labelled.',
+      'Isolation not local/remote to equipment',
+      'Isolator(s) accessible and lockable.',
+      'Pneumatic isolator located close to equipment and clearly labelled.',
+      'Pneumatic isolator accessible and lockable.'
+    ]},
+    { category: 'Controls and E-Stops', items: [
+      'E-stops/process stop present if required and local to equipment',
+      'Start and stop buttons labelled correctly (if present)'
+    ]},
+    { category: 'Moving Parts and Guarding', items: [
+      'Guards preventing access to any moving parts',
+      'Fixed Guards installed correctly and secured, requiring tools to remove',
+      'Interlocked guards',
+      'Protection from high or low temperatures present'
+    ]},
+    { category: 'Strength & Stability', items: [
+      'Suitably secured/bolted down',
+      'All fasteners installed correctly'
+    ]}
+  ];
+  const CHECKLIST_ITEMS = CHECKLIST.flatMap(s => s.items);
+  const ALL_HEADERS = [...IDENTITY_FIELDS, ...CHECKLIST_ITEMS, 'Comments'];
+
+  // State
+  const STORAGE_KEY = 'amc_puwer_v3';
+  let state = loadState();
+  let editingId = null;
+  let stickyValues = {};
+  let selectedIds = new Set();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        // Migration from older version
+        if (s.inspections && s.currentInspectionId !== undefined) return s;
+      }
+      // Migration from v2 (flat list)
+      const oldRaw = localStorage.getItem('amc_puwer_assessments_v2');
+      if (oldRaw) {
+        const old = JSON.parse(oldRaw);
+        if (Array.isArray(old) && old.length) {
+          const migratedId = 'i_migrated_' + Date.now();
+          return {
+            inspections: [{
+              id: migratedId,
+              name: 'Migrated Data',
+              site: '',
+              inspector: '',
+              date: new Date().toISOString().slice(0,10),
+              comments: '',
+              status: 'open',
+              createdAt: Date.now(),
+              assessments: old.map(a => ({ ...a, data: { ...a.data, Comments: a.data.Comments || '' } }))
+            }],
+            currentInspectionId: migratedId
+          };
+        }
+      }
+    } catch {}
+    return { inspections: [], currentInspectionId: null };
+  }
+
+  function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+  function getCurrentInspection() {
+    return state.inspections.find(i => i.id === state.currentInspectionId) || null;
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function computeCompliance(data) {
+    let yes = 0, no = 0, na = 0;
+    CHECKLIST_ITEMS.forEach(k => {
+      const v = data[k];
+      if (v === 'Yes') yes++; else if (v === 'No') no++; else if (v === 'N/A') na++;
+    });
+    return { yes, no, na };
+  }
+
+  function getFiltered() {
+    const insp = getCurrentInspection();
+    if (!insp) return [];
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const area = document.getElementById('areaFilter').value;
+    const loc = document.getElementById('locationFilter').value;
+    return insp.assessments.filter(a => {
+      if (area && a.data['Area'] !== area) return false;
+      if (loc && a.data['Location'] !== loc) return false;
+      if (q) {
+        const blob = [a.data['Asset ID'], a.data['Equipment Description'], a.data['Equipment Type'], a.data['Serial No.']]
+          .filter(Boolean).join(' ').toLowerCase();
+        if (!blob.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function refreshFilterOptions() {
+    const insp = getCurrentInspection();
+    const list = insp ? insp.assessments : [];
+    const areas = [...new Set(list.map(a => a.data['Area']).filter(Boolean))].sort();
+    const locations = [...new Set(list.map(a => a.data['Location']).filter(Boolean))].sort();
+    const areaSel = document.getElementById('areaFilter');
+    const locSel = document.getElementById('locationFilter');
+    const prevArea = areaSel.value;
+    const prevLoc = locSel.value;
+    areaSel.innerHTML = '<option value="">All Areas</option>' + areas.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+    locSel.innerHTML = '<option value="">All Locations</option>' + locations.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+    areaSel.value = prevArea;
+    locSel.value = prevLoc;
+  }
+
+  function renderSummary() {
+    const insp = getCurrentInspection();
+    const list = insp ? insp.assessments : [];
+    let y = 0, n = 0, na = 0;
+    list.forEach(a => {
+      const c = computeCompliance(a.data);
+      y += c.yes; n += c.no; na += c.na;
+    });
+    document.getElementById('sumTotal').textContent = list.length;
+    document.getElementById('sumYes').textContent = y;
+    document.getElementById('sumNo').textContent = n;
+    document.getElementById('sumNa').textContent = na;
+  }
+
+  function renderInspectionBanner() {
+    const banner = document.getElementById('inspectionBanner');
+    const insp = getCurrentInspection();
+    if (!insp) {
+      banner.innerHTML = `
+        <div class="no-inspection">
+          <strong>No inspection open</strong>
+          Tap "📋 Inspections" to start or open one. All new assessments go into the active inspection.
+        </div>`;
+      return;
+    }
+    const dateStr = insp.date ? new Date(insp.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    const meta = [insp.site, insp.inspector, dateStr].filter(Boolean).join(' • ');
+    const statusBadge = insp.status === 'open'
+      ? '<span class="status-badge open">Open</span>'
+      : '<span class="status-badge closed">Closed</span>';
+    banner.innerHTML = `
+      <div class="inspection-banner">
+        <div class="inspection-info">
+          <div class="inspection-label">Active Inspection ${statusBadge}</div>
+          <div class="inspection-name">${escapeHtml(insp.name)}</div>
+          <div class="inspection-meta">${escapeHtml(meta) || 'No details'}</div>
+        </div>
+        <div class="inspection-actions">
+          <button class="btn btn-ghost" onclick="openInspectionComments()">📝 Overall Comments</button>
+          ${insp.status === 'open' ? '<button class="btn btn-ghost" onclick="closeInspection()">🔒 Close & Save</button>' : '<button class="btn btn-ghost" onclick="reopenInspection()">🔓 Reopen</button>'}
+        </div>
+      </div>`;
+  }
+
+  function renderList() {
+    refreshFilterOptions();
+    renderSummary();
+    renderInspectionBanner();
+    renderBulkBar();
+
+    const insp = getCurrentInspection();
+    const body = document.getElementById('tblBody');
+
+    if (!insp) {
+      body.innerHTML = `<tr><td colspan="8"><div class="empty-state">Start or open an inspection to begin adding assessments.</div></td></tr>`;
+      return;
+    }
+
+    const filtered = getFiltered();
+    document.getElementById('statsText').innerHTML = filtered.length === insp.assessments.length
+      ? `<strong>${insp.assessments.length}</strong> items in this inspection`
+      : `Showing <strong>${filtered.length}</strong> of ${insp.assessments.length}`;
+
+    if (filtered.length === 0) {
+      body.innerHTML = `<tr><td colspan="8"><div class="empty-state">${insp.assessments.length === 0 ? 'No assessments in this inspection yet. Tap "+ New Item" to start.' : 'No assessments match the current search/filter.'}</div></td></tr>`;
+      return;
+    }
+
+    body.innerHTML = filtered.map(a => {
+      const c = computeCompliance(a.data);
+      const desc = [a.data['Equipment Type'], a.data['Equipment Description']].filter(Boolean).join(' — ') || '—';
+      const hasComment = (a.data['Comments'] || '').trim().length > 0;
+      const selected = selectedIds.has(a.id);
+      return `
+        <tr class="${selected ? 'selected' : ''}">
+          <td class="check-cell"><input type="checkbox" data-select="${a.id}" ${selected ? 'checked' : ''}></td>
+          <td>${escapeHtml(a.data['Area'] || '—')}</td>
+          <td>${escapeHtml(a.data['Location'] || '—')}</td>
+          <td>${escapeHtml(desc)}${hasComment ? '<span class="comment-indicator" title="Has comments"></span>' : ''}</td>
+          <td>${escapeHtml(a.data['Asset ID'] || '—')}</td>
+          <td>${escapeHtml(a.data['Serial No.'] || '—')}</td>
+          <td><div class="cell-compliance">
+            <span class="chip yes">${c.yes}</span>
+            <span class="chip no">${c.no}</span>
+            <span class="chip na">${c.na}</span>
+          </div></td>
+          <td><div class="row-actions">
+            <button class="row-btn edit" onclick="editAssessment('${a.id}')">Edit</button>
+            <button class="row-btn copy" onclick="duplicateAssessment('${a.id}')">Copy</button>
+            <button class="row-btn delete" onclick="deleteAssessment('${a.id}')">Delete</button>
+          </div></td>
+        </tr>
+      `;
+    }).join('');
+
+    // Wire up checkboxes
+    body.querySelectorAll('input[data-select]').forEach(cb => {
+      cb.addEventListener('change', (e) => {
+        const id = e.target.dataset.select;
+        if (e.target.checked) selectedIds.add(id);
+        else selectedIds.delete(id);
+        renderBulkBar();
+        // update row class
+        const tr = e.target.closest('tr');
+        if (tr) tr.classList.toggle('selected', e.target.checked);
+      });
+    });
+  }
+
+  function renderBulkBar() {
+    const bar = document.getElementById('bulkBar');
+    if (selectedIds.size === 0) {
+      bar.classList.remove('active');
+    } else {
+      bar.classList.add('active');
+      document.getElementById('bulkCount').textContent = `${selectedIds.size} selected`;
+    }
+  }
+
+  function renderChecklistSections() {
+    const container = document.getElementById('checklistSections');
+    container.innerHTML = CHECKLIST.map(section => `
+      <div class="section">
+        <h3 class="section-title">${escapeHtml(section.category)}</h3>
+        ${section.items.map(item => `
+          <div class="check-row">
+            <div class="check-label">${escapeHtml(item)}</div>
+            <div class="check-options" data-item="${escapeHtml(item)}">
+              <button type="button" class="check-btn" data-value="Yes">Yes</button>
+              <button type="button" class="check-btn" data-value="No">No</button>
+              <button type="button" class="check-btn" data-value="N/A">N/A</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+
+    container.querySelectorAll('.check-options').forEach(group => {
+      group.querySelectorAll('.check-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          group.querySelectorAll('.check-btn').forEach(b => b.classList.remove('selected', 'yes', 'no', 'na'));
+          btn.classList.add('selected');
+          const v = btn.dataset.value;
+          btn.classList.add(v === 'Yes' ? 'yes' : v === 'No' ? 'no' : 'na');
+        });
+      });
+    });
+  }
+
+  // ============ FORM ============
+  function openForm(id = null, presetData = null) {
+    const insp = getCurrentInspection();
+    if (!insp) {
+      showToast('Start an inspection first');
+      openInspectionsPanel();
+      return;
+    }
+    if (insp.status === 'closed') {
+      if (!confirm('This inspection is closed. Reopen it to add or edit items?')) return;
+      insp.status = 'open';
+      saveState();
+    }
+
+    editingId = id;
+    const panel = document.getElementById('formPanel');
+    const backdrop = document.getElementById('formBackdrop');
+
+    document.getElementById('formTitle').textContent = id ? 'Edit Assessment' : 'New Assessment';
+
+    panel.querySelectorAll('input[type="text"]').forEach(i => i.value = '');
+    panel.querySelectorAll('textarea').forEach(i => i.value = '');
+    panel.querySelectorAll('.check-btn').forEach(b => b.classList.remove('selected','yes','no','na'));
+
+    let data = null;
+    if (id) {
+      const a = insp.assessments.find(x => x.id === id);
+      data = a ? a.data : null;
+    } else if (presetData) {
+      data = presetData;
+    } else if (document.getElementById('quickAdd').checked && stickyValues) {
+      data = { ...stickyValues };
+    }
+
+    if (data) {
+      IDENTITY_FIELDS.forEach(f => {
+        const el = panel.querySelector(`input[data-field="${f}"]`);
+        if (el) el.value = data[f] || '';
+      });
+      const commentsEl = panel.querySelector('textarea[data-field="Comments"]');
+      if (commentsEl) commentsEl.value = data['Comments'] || '';
+      panel.querySelectorAll('.check-options').forEach(group => {
+        const item = group.dataset.item;
+        const val = data[item];
+        if (val) {
+          const btn = group.querySelector(`.check-btn[data-value="${val}"]`);
+          if (btn) {
+            btn.classList.add('selected');
+            btn.classList.add(val === 'Yes' ? 'yes' : val === 'No' ? 'no' : 'na');
+          }
+        }
+      });
+    }
+
+    backdrop.classList.add('active');
+    panel.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeForm() {
+    document.getElementById('formPanel').classList.remove('active');
+    document.getElementById('formBackdrop').classList.remove('active');
+    document.body.style.overflow = '';
+    editingId = null;
+  }
+
+  function collectForm() {
+    const panel = document.getElementById('formPanel');
+    const data = {};
+    IDENTITY_FIELDS.forEach(f => {
+      const el = panel.querySelector(`input[data-field="${f}"]`);
+      data[f] = el ? el.value.trim() : '';
+    });
+    const commentsEl = panel.querySelector('textarea[data-field="Comments"]');
+    data['Comments'] = commentsEl ? commentsEl.value.trim() : '';
+    panel.querySelectorAll('.check-options').forEach(group => {
+      const item = group.dataset.item;
+      const selected = group.querySelector('.check-btn.selected');
+      data[item] = selected ? selected.dataset.value : '';
+    });
+    return data;
+  }
+
+  function saveForm() {
+    const insp = getCurrentInspection();
+    if (!insp) return;
+    const data = collectForm();
+    if (!data['Equipment Description'] && !data['Asset ID']) {
+      showToast('Please enter Equipment Description or Asset ID');
+      return;
+    }
+
+    if (editingId) {
+      const a = insp.assessments.find(x => x.id === editingId);
+      if (a) { a.data = data; a.savedAt = Date.now(); }
+    } else {
+      insp.assessments.push({
+        id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+        data, savedAt: Date.now()
+      });
+    }
+    saveState();
+
+    const quickAdd = document.getElementById('quickAdd').checked;
+    if (quickAdd && !editingId) {
+      stickyValues = { 'Area': data['Area'], 'Location': data['Location'] };
+      renderList();
+      showToast('Saved — ready for next');
+      const panel = document.getElementById('formPanel');
+      panel.querySelectorAll('input[type="text"]').forEach(i => {
+        if (!i.dataset.sticky) i.value = '';
+      });
+      panel.querySelectorAll('textarea').forEach(i => i.value = '');
+      panel.querySelectorAll('.check-btn').forEach(b => b.classList.remove('selected','yes','no','na'));
+      const next = panel.querySelector('input[data-field="Equipment Type"]');
+      if (next) next.focus();
+      document.querySelector('#formPanel .panel-body').scrollTop = 0;
+    } else {
+      renderList();
+      closeForm();
+      showToast('Saved');
+    }
+  }
+
+  window.editAssessment = (id) => openForm(id);
+  window.deleteAssessment = (id) => {
+    if (!confirm('Delete this assessment?')) return;
+    const insp = getCurrentInspection();
+    if (!insp) return;
+    insp.assessments = insp.assessments.filter(a => a.id !== id);
+    selectedIds.delete(id);
+    saveState();
+    renderList();
+    showToast('Deleted');
+  };
+  window.duplicateAssessment = (id) => {
+    const insp = getCurrentInspection();
+    if (!insp) return;
+    const a = insp.assessments.find(x => x.id === id);
+    if (!a) return;
+    const copy = { ...a.data };
+    copy['Asset ID'] = '';
+    copy['Serial No.'] = '';
+    copy['Equipment Description'] = '';
+    openForm(null, copy);
+  };
+
+  // ============ BULK ACTIONS ============
+  document.getElementById('selectAll').addEventListener('change', (e) => {
+    const filtered = getFiltered();
+    if (e.target.checked) {
+      filtered.forEach(a => selectedIds.add(a.id));
+    } else {
+      filtered.forEach(a => selectedIds.delete(a.id));
+    }
+    renderList();
+  });
+
+  document.getElementById('bulkClearBtn').addEventListener('click', () => {
+    selectedIds.clear();
+    document.getElementById('selectAll').checked = false;
+    renderList();
+  });
+
+  document.getElementById('bulkCopyBtn').addEventListener('click', () => {
+    const insp = getCurrentInspection();
+    if (!insp) return;
+    const copies = [];
+    insp.assessments.forEach(a => {
+      if (selectedIds.has(a.id)) {
+        const copy = { ...a.data };
+        copy['Asset ID'] = '';
+        copy['Serial No.'] = '';
+        copies.push({
+          id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+          data: copy,
+          savedAt: Date.now()
+        });
+      }
+    });
+    if (copies.length === 0) return;
+    insp.assessments.push(...copies);
+    saveState();
+    selectedIds.clear();
+    renderList();
+    showToast(`Copied ${copies.length} item${copies.length>1?'s':''}`);
+  });
+
+  document.getElementById('bulkDeleteBtn').addEventListener('click', () => {
+    if (selectedIds.size === 0) return;
+    if (!confirm(`Delete ${selectedIds.size} selected item${selectedIds.size>1?'s':''}?`)) return;
+    const insp = getCurrentInspection();
+    if (!insp) return;
+    insp.assessments = insp.assessments.filter(a => !selectedIds.has(a.id));
+    const n = selectedIds.size;
+    selectedIds.clear();
+    saveState();
+    renderList();
+    showToast(`Deleted ${n} item${n>1?'s':''}`);
+  });
+
+  // ============ INSPECTIONS PANEL ============
+  function openInspectionsPanel() {
+    renderInspectionsPanel();
+    document.getElementById('inspectionsBackdrop').classList.add('active');
+    document.getElementById('inspectionsPanel').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeInspectionsPanel() {
+    document.getElementById('inspectionsBackdrop').classList.remove('active');
+    document.getElementById('inspectionsPanel').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function renderInspectionsPanel() {
+    const open = state.inspections.filter(i => i.status === 'open').sort((a,b) => b.createdAt - a.createdAt);
+    const closed = state.inspections.filter(i => i.status === 'closed').sort((a,b) => b.createdAt - a.createdAt);
+
+    document.getElementById('openInspectionsList').innerHTML = open.length === 0
+      ? '<div style="color:#9ca3af; padding: 16px; text-align:center; font-size:14px;">No open inspections</div>'
+      : open.map(i => renderInspectionItem(i)).join('');
+    document.getElementById('closedInspectionsList').innerHTML = closed.length === 0
+      ? '<div style="color:#9ca3af; padding: 16px; text-align:center; font-size:14px;">No closed inspections</div>'
+      : closed.map(i => renderInspectionItem(i)).join('');
+  }
+
+  function renderInspectionItem(i) {
+    const isCurrent = i.id === state.currentInspectionId;
+    const dateStr = i.date ? new Date(i.date).toLocaleDateString('en-GB') : '';
+    const meta = [i.site, i.inspector, dateStr, `${i.assessments.length} item${i.assessments.length!==1?'s':''}`].filter(Boolean).join(' • ');
+    return `
+      <div class="inspection-item ${isCurrent ? 'open' : ''}">
+        <div class="inspection-item-info">
+          <div class="inspection-item-name">${escapeHtml(i.name)} ${isCurrent ? '<span class="status-badge open">Active</span>' : ''}</div>
+          <div class="inspection-item-meta">${escapeHtml(meta)}</div>
+        </div>
+        <div class="inspection-item-actions">
+          ${!isCurrent ? `<button class="row-btn edit" onclick="switchInspection('${i.id}')">Open</button>` : ''}
+          <button class="row-btn" onclick="exportSingleInspection('${i.id}')">Export</button>
+          <button class="row-btn delete" onclick="deleteInspection('${i.id}')">Delete</button>
+        </div>
+      </div>
+    `;
+  }
+
+  window.switchInspection = (id) => {
+    state.currentInspectionId = id;
+    selectedIds.clear();
+    saveState();
+    closeInspectionsPanel();
+    renderList();
+    showToast('Inspection loaded');
+  };
+
+  window.deleteInspection = (id) => {
+    const insp = state.inspections.find(i => i.id === id);
+    if (!insp) return;
+    if (!confirm(`Delete inspection "${insp.name}" and all ${insp.assessments.length} item(s)? This cannot be undone.`)) return;
+    state.inspections = state.inspections.filter(i => i.id !== id);
+    if (state.currentInspectionId === id) state.currentInspectionId = null;
+    saveState();
+    renderInspectionsPanel();
+    renderList();
+    showToast('Inspection deleted');
+  };
+
+  window.exportSingleInspection = (id) => {
+    closeInspectionsPanel();
+    document.getElementById('exportScope').value = 'single:' + id;
+    openExportModal('Export "' + (state.inspections.find(i=>i.id===id)?.name || 'Inspection') + '"');
+  };
+
+  // Start new inspection
+  document.getElementById('newInspectionBtn').addEventListener('click', () => {
+    document.getElementById('inspName').value = '';
+    document.getElementById('inspSite').value = '';
+    document.getElementById('inspInspector').value = '';
+    document.getElementById('inspDate').value = new Date().toISOString().slice(0,10);
+    document.getElementById('newInspectionModal').classList.add('active');
+  });
+  document.getElementById('cancelInspBtn').addEventListener('click', () => {
+    document.getElementById('newInspectionModal').classList.remove('active');
+  });
+  document.getElementById('startInspBtn').addEventListener('click', () => {
+    const name = document.getElementById('inspName').value.trim();
+    if (!name) { showToast('Please enter an inspection name'); return; }
+    const newInsp = {
+      id: 'i_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+      name,
+      site: document.getElementById('inspSite').value.trim(),
+      inspector: document.getElementById('inspInspector').value.trim(),
+      date: document.getElementById('inspDate').value,
+      comments: '',
+      status: 'open',
+      createdAt: Date.now(),
+      assessments: []
+    };
+    state.inspections.push(newInsp);
+    state.currentInspectionId = newInsp.id;
+    saveState();
+    document.getElementById('newInspectionModal').classList.remove('active');
+    closeInspectionsPanel();
+    renderList();
+    showToast('Inspection started');
+  });
+
+  window.openInspectionComments = () => {
+    const insp = getCurrentInspection();
+    if (!insp) return;
+    document.getElementById('inspCommentsText').value = insp.comments || '';
+    document.getElementById('inspCommentsModal').classList.add('active');
+  };
+  document.getElementById('cancelInspCommentsBtn').addEventListener('click', () => {
+    document.getElementById('inspCommentsModal').classList.remove('active');
+  });
+  document.getElementById('saveInspCommentsBtn').addEventListener('click', () => {
+    const insp = getCurrentInspection();
+    if (!insp) return;
+    insp.comments = document.getElementById('inspCommentsText').value;
+    saveState();
+    document.getElementById('inspCommentsModal').classList.remove('active');
+    showToast('Comments saved');
+  });
+
+  window.closeInspection = () => {
+    const insp = getCurrentInspection();
+    if (!insp) return;
+    if (!confirm(`Close "${insp.name}"?\n\nYou can reopen it later to make changes. It will remain available for export.`)) return;
+    insp.status = 'closed';
+    insp.closedAt = Date.now();
+    saveState();
+    renderList();
+    showToast('Inspection closed');
+  };
+
+  window.reopenInspection = () => {
+    const insp = getCurrentInspection();
+    if (!insp) return;
+    insp.status = 'open';
+    saveState();
+    renderList();
+    showToast('Inspection reopened');
+  };
+
+  // ============ EXPORT ============
+  function openExportModal(title = 'Export Excel') {
+    const insp = getCurrentInspection();
+    const scope = document.getElementById('exportScope');
+    // Update scope options based on state
+    let opts = '';
+    if (insp) opts += `<option value="current">Current inspection: "${escapeHtml(insp.name)}"</option>`;
+    opts += '<option value="all_open">All open inspections</option>';
+    opts += '<option value="all">All inspections (open + closed)</option>';
+    // Preserve if single was set
+    const currentVal = scope.value;
+    scope.innerHTML = opts;
+    if (currentVal.startsWith('single:')) {
+      // add single option
+      const id = currentVal.split(':')[1];
+      const i = state.inspections.find(x => x.id === id);
+      if (i) {
+        const opt = document.createElement('option');
+        opt.value = currentVal;
+        opt.textContent = `This inspection: "${i.name}"`;
+        opt.selected = true;
+        scope.prepend(opt);
+      }
+    } else if (insp) {
+      scope.value = 'current';
+    } else {
+      scope.value = 'all';
+    }
+    document.getElementById('exportModalText').textContent = title === 'Export Excel' ? 'Choose what to export and how to save it.' : title;
+    document.getElementById('exportModal').classList.add('active');
+  }
+
+  document.getElementById('exportBtn').addEventListener('click', () => openExportModal());
+  document.getElementById('cancelExportBtn').addEventListener('click', () => {
+    document.getElementById('exportModal').classList.remove('active');
+  });
+
+  function getInspectionsToExport() {
+    const scope = document.getElementById('exportScope').value;
+    if (scope === 'current') {
+      const i = getCurrentInspection();
+      return i ? [i] : [];
+    }
+    if (scope === 'all_open') return state.inspections.filter(i => i.status === 'open');
+    if (scope === 'all') return state.inspections;
+    if (scope.startsWith('single:')) {
+      const id = scope.split(':')[1];
+      const i = state.inspections.find(x => x.id === id);
+      return i ? [i] : [];
+    }
+    return [];
+  }
+
+  async function buildExcelBlob(inspections) {
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'AMC PUWER Assessment App';
+    wb.created = new Date();
+
+    inspections.forEach(insp => {
+      // Sheet name limited to 31 chars, no special chars
+      let sheetName = insp.name.replace(/[\\\/\?\*\[\]:]/g, '').substring(0, 31) || 'Inspection';
+      // Ensure unique
+      let candidate = sheetName;
+      let n = 2;
+      while (wb.worksheets.some(w => w.name === candidate)) {
+        candidate = sheetName.substring(0, 28) + '_' + n++;
+      }
+      const ws = wb.addWorksheet(candidate);
+
+      // Inspection header block
+      ws.addRow(['Inspection:', insp.name]);
+      ws.addRow(['Site:', insp.site || '']);
+      ws.addRow(['Inspector:', insp.inspector || '']);
+      ws.addRow(['Date:', insp.date || '']);
+      ws.addRow(['Status:', insp.status]);
+      ws.addRow(['Overall Comments:', insp.comments || '']);
+      ws.addRow([]);
+
+      // Style header block
+      for (let r = 1; r <= 6; r++) {
+        const c1 = ws.getCell(r, 1);
+        c1.font = { bold: true, size: 11 };
+        c1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF2F2F2' } };
+        c1.alignment = { vertical: 'top' };
+        ws.getCell(r, 2).alignment = { vertical: 'top', wrapText: true };
+      }
+      ws.getColumn(1).width = 20;
+
+      // Row 8: grouped section headers
+      const startRow = 8;
+      const sectionRow = new Array(6).fill('');
+      const mergeRanges = [];
+      let col = 7;
+      CHECKLIST.forEach(sec => {
+        const start = col;
+        const end = col + sec.items.length - 1;
+        mergeRanges.push({ title: sec.category, start, end });
+        sectionRow.push(sec.category);
+        for (let i = 1; i < sec.items.length; i++) sectionRow.push('');
+        col += sec.items.length;
+      });
+      sectionRow.push(''); // Comments column
+      const secRow = ws.addRow(sectionRow);
+      mergeRanges.forEach(m => {
+        ws.mergeCells(startRow, m.start, startRow, m.end);
+        const c = ws.getCell(startRow, m.start);
+        c.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+        c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF365F91' } };
+      });
+
+      // Row 9: column headers
+      const headerRow = ws.addRow(ALL_HEADERS);
+      headerRow.eachCell(cell => {
+        cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10 };
+        cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F81BD' } };
+        cell.border = { top:{style:'thin'}, left:{style:'thin'}, right:{style:'thin'}, bottom:{style:'thin'} };
+      });
+      headerRow.height = 70;
+
+      // Data rows
+      insp.assessments.forEach(a => {
+        const row = ALL_HEADERS.map(h => a.data[h] || '');
+        const r = ws.addRow(row);
+        r.eachCell((cell, colNum) => {
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = { top:{style:'thin'}, left:{style:'thin'}, right:{style:'thin'}, bottom:{style:'thin'} };
+          if (colNum > 6 && colNum < ALL_HEADERS.length) {
+            const v = cell.value;
+            if (v === 'Yes') cell.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFC6EFCE' } };
+            else if (v === 'No') cell.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFFFC7CE' } };
+            else if (v === 'N/A') cell.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFE7E6E6' } };
+          }
+          if (colNum === ALL_HEADERS.length) {
+            cell.alignment = { horizontal: 'left', vertical: 'middle', wrapText: true };
+          }
+        });
+      });
+
+      // Column widths
+      ALL_HEADERS.forEach((_, i) => {
+        const col = ws.getColumn(i + 1);
+        if (i < 6) col.width = 18;
+        else if (i === ALL_HEADERS.length - 1) col.width = 35; // Comments
+        else col.width = 15;
+      });
+      ws.views = [{ state: 'frozen', ySplit: 9 }];
+    });
+
+    const buf = await wb.xlsx.writeBuffer();
+    return new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+
+  function getExportFilename() {
+    const scope = document.getElementById('exportScope').value;
+    const stamp = new Date().toISOString().slice(0,10);
+    if (scope === 'current' || scope.startsWith('single:')) {
+      const inspections = getInspectionsToExport();
+      const name = inspections[0]?.name || 'Inspection';
+      const safe = name.replace(/[^a-zA-Z0-9_\-]/g, '_');
+      return `PUWER_${safe}_${stamp}.xlsx`;
+    }
+    return `PUWER_Assessments_${stamp}.xlsx`;
+  }
+
+  document.getElementById('doExportBtn').addEventListener('click', async () => {
+    const inspections = getInspectionsToExport();
+    if (inspections.length === 0 || inspections.every(i => i.assessments.length === 0)) {
+      showToast('Nothing to export'); return;
+    }
+    const blob = await buildExcelBlob(inspections);
+    const filename = getExportFilename();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    document.getElementById('exportModal').classList.remove('active');
+    showToast(`Downloaded "${filename}" — check Files app → Downloads`);
+  });
+
+  document.getElementById('shareExportBtn').addEventListener('click', async () => {
+    const inspections = getInspectionsToExport();
+    if (inspections.length === 0 || inspections.every(i => i.assessments.length === 0)) {
+      showToast('Nothing to export'); return;
+    }
+    const blob = await buildExcelBlob(inspections);
+    const filename = getExportFilename();
+    const file = new File([blob], filename, { type: blob.type });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'PUWER Assessment' });
+        document.getElementById('exportModal').classList.remove('active');
+        showToast('Shared');
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          showToast('Share failed — trying download instead');
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = filename;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+      }
+    } else {
+      showToast('Sharing not supported — downloading instead');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  });
+
+  // ============ IMPORT ============
+  async function importExcel(file) {
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(buf);
+
+      let totalImported = 0;
+      const importedInspections = [];
+
+      for (const ws of wb.worksheets) {
+        // Try to read inspection metadata from top rows (rows 1-6)
+        let meta = { name: ws.name, site: '', inspector: '', date: '', comments: '' };
+        const readLabel = (rowNum, label) => {
+          const r = ws.getRow(rowNum);
+          const v1 = r.getCell(1).value;
+          if (v1 && String(v1).toLowerCase().includes(label)) {
+            let v = r.getCell(2).value;
+            if (v && typeof v === 'object' && 'text' in v) v = v.text;
+            return v != null ? String(v).trim() : '';
+          }
+          return null;
+        };
+        const inspName = readLabel(1, 'inspection');
+        if (inspName) meta.name = inspName;
+        const site = readLabel(2, 'site'); if (site !== null) meta.site = site;
+        const inspector = readLabel(3, 'inspector'); if (inspector !== null) meta.inspector = inspector;
+        const date = readLabel(4, 'date'); if (date !== null) meta.date = date;
+        const comments = readLabel(6, 'comment'); if (comments !== null) meta.comments = comments;
+
+        // Find header row
+        let headerRowNum = null;
+        let headerMap = null;
+        for (let r = 1; r <= Math.min(12, ws.rowCount); r++) {
+          const row = ws.getRow(r);
+          const vals = [];
+          row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+            let v = cell.value;
+            if (v && typeof v === 'object' && 'text' in v) v = v.text;
+            vals[colNumber] = String(v || '').trim();
+          });
+          const matches = IDENTITY_FIELDS.filter(f => vals.includes(f)).length;
+          if (matches >= 3) {
+            headerRowNum = r;
+            headerMap = {};
+            vals.forEach((v, i) => { if (v) headerMap[v] = i; });
+            break;
+          }
+        }
+        if (!headerRowNum) continue;
+
+        const assessments = [];
+        for (let r = headerRowNum + 1; r <= ws.rowCount; r++) {
+          const row = ws.getRow(r);
+          const data = {};
+          let hasAny = false;
+          ALL_HEADERS.forEach(h => {
+            const colIdx = headerMap[h];
+            if (colIdx) {
+              const cell = row.getCell(colIdx);
+              let v = cell.value;
+              if (v && typeof v === 'object' && 'text' in v) v = v.text;
+              if (v && typeof v === 'object' && 'result' in v) v = v.result;
+              data[h] = v != null ? String(v).trim() : '';
+              if (data[h]) hasAny = true;
+            } else {
+              data[h] = '';
+            }
+          });
+          if (hasAny) {
+            assessments.push({
+              id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2,7) + '_' + r,
+              data, savedAt: Date.now()
+            });
+          }
+        }
+
+        if (assessments.length > 0) {
+          importedInspections.push({
+            id: 'i_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+            name: meta.name,
+            site: meta.site,
+            inspector: meta.inspector,
+            date: meta.date,
+            comments: meta.comments,
+            status: 'closed',
+            createdAt: Date.now(),
+            assessments
+          });
+          totalImported += assessments.length;
+        }
+      }
+
+      if (importedInspections.length === 0) {
+        showToast('No valid inspection data found in file');
+        return;
+      }
+
+      const choice = confirm(`Found ${importedInspections.length} inspection(s) with ${totalImported} total item(s).\n\nImport as new inspection(s)?`);
+      if (!choice) return;
+      state.inspections.push(...importedInspections);
+      saveState();
+      renderList();
+      showToast(`Imported ${importedInspections.length} inspection${importedInspections.length>1?'s':''}`);
+    } catch (err) {
+      console.error(err);
+      showToast('Import failed: ' + (err.message || 'unknown error'));
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // wire up everything
+  document.getElementById('newBtn').addEventListener('click', () => {
+    stickyValues = {};
+    openForm();
+  });
+  document.getElementById('cancelBtn').addEventListener('click', closeForm);
+  document.getElementById('closeFormBtn').addEventListener('click', closeForm);
+  document.getElementById('saveBtn').addEventListener('click', saveForm);
+  document.getElementById('importBtn').addEventListener('click', () => document.getElementById('fileInput').click());
+  document.getElementById('fileInput').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (f) importExcel(f);
+    e.target.value = '';
+  });
+  document.getElementById('formBackdrop').addEventListener('click', closeForm);
+  document.getElementById('inspectionsBtn').addEventListener('click', openInspectionsPanel);
+  document.getElementById('closeInspectionsBtn').addEventListener('click', closeInspectionsPanel);
+  document.getElementById('inspectionsBackdrop').addEventListener('click', closeInspectionsPanel);
+
+  document.getElementById('searchInput').addEventListener('input', renderList);
+  document.getElementById('areaFilter').addEventListener('change', renderList);
+  document.getElementById('locationFilter').addEventListener('change', renderList);
+
+  renderChecklistSections();
+  renderList();
+
+  // Prompt to start first inspection
+  if (state.inspections.length === 0) {
+    setTimeout(() => {
+      if (confirm('Welcome! Start your first inspection?')) {
+        document.getElementById('newInspectionBtn').click();
+      }
+    }, 300);
+  }
+</script>
+
+</body>
+</html>
